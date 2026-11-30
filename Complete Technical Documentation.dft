@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Document</title>
+<style>body{font-family:'Segoe UI',Arial,sans-serif;margin:40px;line-height:1.6;}</style>
+</head>
+<body><div><div></div><div><h1>GLYPH — Complete Technical Documentation</h1><p>LANGUAGE SPECIFICATION · COMPILER ARCHITECTURE · RUNTIME · CROSS-PLATFORM DEVELOPMENT</p><h1>GLYPH</h1><p><strong>A modern programming language and application development ecosystem</strong></p><p>(Language extension: <code dir="ltr">.gly</code>) (Cross-platform vision) (iOS application export)</p><p>This document specifies <strong>GLYPH</strong>, the programming language and development ecosystem discussed in the Build GLY Language project.</p><p>The correct name is GLYPH, not GLY. The source-file extension remains <code dir="ltr">.gly</code>.</p><p>An important architectural requirement is that GLYPH must not be limited to writing programs that run on desktop computers. Its ecosystem must also support converting applications developed with GLYPH into iOS applications.</p><p>The documentation below separates the established project requirements from proposed technical specifications. This makes it possible to use the document as the foundation for actual implementation without confusing planned capabilities with already implemented features.</p><h2>1. Project overview</h2><h3>1.1 Product identity</h3><p>The GLYPH ecosystem consists of three major products.</p><p><strong>GLYPH Language</strong></p><p>The programming language used to develop applications, software, tools and other programs.</p><hr><p><strong>GLYPH Studio</strong></p><p>The development environment for writing, editing, designing, testing and running GLYPH projects.</p><hr><p><strong>GLYPH Converter</strong></p><p>The build and conversion system that turns GLYPH projects into installable applications for different operating systems.</p><h3>1.2 Primary objectives</h3><p>GLYPH should:</p><ol start="1"><li>Provide its own programming language and syntax.</li><li>Have its own source-file format (<code dir="ltr">.gly</code>).</li><li>Support application development.</li><li>Have a compiler and runtime environment.</li><li>Support reusable libraries and modules.</li><li>Provide an integrated development environment.</li><li>Support visual application development and previews.</li><li>Generate standalone executable applications.</li><li>Support conversion of developed applications to different platforms.</li><li>Support iOS application generation, not just Android.</li><li>Provide debugging, project management and build tools.</li></ol><h3>1.3 Target operating systems and output formats</h3><p>These are the confirmed target platform families from the project discussion.</p><div><table><thead><tr><th>Platform</th><th>Expected output</th></tr></thead><tbody><tr><td>Android</td><td><code dir="ltr">.apk</code>, <code dir="ltr">.aab</code></td></tr><tr><td>iOS</td><td><code dir="ltr">.ipa</code></td></tr><tr><td>Windows</td><td><code dir="ltr">.exe</code>, <code dir="ltr">.msi</code></td></tr><tr><td>macOS</td><td><code dir="ltr">.app</code>, <code dir="ltr">.dmg</code></td></tr><tr><td>Linux</td><td><code dir="ltr">.AppImage</code>, <code dir="ltr">.deb</code>, <code dir="ltr">.rpm</code></td></tr></tbody></table></div><p>The target is a shared development experience: developers should be able to write their application in GLYPH and select the target platform during the build process.</p><p><strong>Important distinction:</strong> Cross-platform source compatibility does not mean every application automatically works identically on every platform. Platform-specific capabilities, permissions and interface behavior must be handled by the runtime and platform adapters.</p><hr><h2>2. Overall ecosystem architecture</h2><p>The recommended architecture separates the language, development environment and conversion system.</p><p><strong>GLYPH STUDIO</strong></p><p>Editor · Designer · Console · Preview · Debugger</p><p><strong>GLYPH LANGUAGE TOOLCHAIN</strong></p><p>Lexer · Parser · AST · Semantic Analyzer</p><p><strong>GLYPH INTERMEDIATE REPRESENTATION (GIR)</strong></p><p>Platform-independent application representation</p><p><strong>GLYPH CONVERTER</strong></p><p>Platform backends · Native bindings · Packaging</p><p><strong>Windows</strong></p><p>EXE / MSI</p><p><strong>Android</strong></p><p>APK / AAB</p><p><strong>iOS</strong></p><p>IPA</p><p><strong>macOS</strong></p><p>APP / DMG</p><p><strong>Linux</strong></p><p>AppImage / DEB</p><p><strong>Other</strong></p><p>Future targets</p><h3>2.1 Major architectural components</h3><div><table><thead><tr><th>Component</th><th>Responsibility</th></tr></thead><tbody><tr><td>GLYPH Editor</td><td>Source-code editing</td></tr><tr><td>GLYPH Lexer</td><td>Token generation</td></tr><tr><td>GLYPH Parser</td><td>Syntax analysis</td></tr><tr><td>GLYPH AST</td><td>Program structure</td></tr><tr><td>Semantic Analyzer</td><td>Type and symbol checking</td></tr><tr><td>GLYPH IR</td><td>Platform-independent representation</td></tr><tr><td>GLYPH Compiler</td><td>Code generation</td></tr><tr><td>GLYPH Runtime</td><td>Application execution</td></tr><tr><td>GLYPH UI Framework</td><td>Interface rendering</td></tr><tr><td>GLYPH Converter</td><td>Platform conversion</td></tr><tr><td>GLYPH Package Manager</td><td>Dependencies</td></tr><tr><td>GLYPH Debugger</td><td>Error detection and debugging</td></tr><tr><td>GLYPH SDK</td><td>Development libraries and APIs</td></tr></tbody></table></div><hr><h2>3. GLYPH Language specification</h2><p>This section establishes a proposed first version of the language specification. Exact syntax rules were not finalized in the earlier project discussion, so these are recommended defaults rather than previously agreed decisions.</p><h3>3.1 Language characteristics</h3><p>GLYPH should be:</p><ul><li>Statically typed, with optional type inference.</li><li>Structured and modular.</li><li>Suitable for application and general-purpose programming.</li><li>Capable of event-driven development.</li><li>Capable of object-oriented and procedural programming.</li><li>Cross-platform by design.</li><li>Extensible through libraries.</li><li>Designed for readable source code.</li></ul><h3>3.2 Source-file conventions</h3><div><table><thead><tr><th>File type</th><th>Purpose</th></tr></thead><tbody><tr><td><code dir="ltr">.gly</code></td><td>Main GLYPH source file</td></tr><tr><td><code dir="ltr">.glyh</code></td><td>Proposed header/interface declaration</td></tr><tr><td><code dir="ltr">.glymod</code></td><td>Proposed module definition</td></tr><tr><td><code dir="ltr">.glyphproj</code></td><td>Project configuration</td></tr><tr><td><code dir="ltr">.glylock</code></td><td>Dependency lockfile</td></tr><tr><td><code dir="ltr">.glyres</code></td><td>Optional resource manifest</td></tr><tr><td><code dir="ltr">.gir</code></td><td>Intermediate representation</td></tr></tbody></table></div><p>Only <code dir="ltr">.gly</code> is an established project requirement. The other extensions are proposed.</p><h3>3.3 Basic program structure</h3><p>Proposed example:</p><div><pre dir="ltr"><code>app "MyApplication"
+
+import core.console
+
+func main() {
+    console.print("Hello, GLYPH!")
+}</code></pre></div><p>The application entry point is <code dir="ltr">main()</code>.</p><h3>3.4 Variables</h3><p>Proposed syntax:</p><div><pre dir="ltr"><code>let name: String = "GLYPH"
+var age: Int = 1
+
+let version = "1.0"
+var isRunning = true</code></pre></div><p>Suggested conventions:</p><ul><li><code dir="ltr">let</code>: immutable variable.</li><li><code dir="ltr">var</code>: mutable variable.</li><li>Explicit type declarations are optional when the compiler can infer the type.</li></ul><h3>3.5 Data types</h3><div><table><thead><tr><th>Category</th><th>Proposed types</th></tr></thead><tbody><tr><td>Integer</td><td><code dir="ltr">Int</code>, <code dir="ltr">Int8</code>, <code dir="ltr">Int16</code>, <code dir="ltr">Int32</code>, <code dir="ltr">Int64</code></td></tr><tr><td>Unsigned integer</td><td><code dir="ltr">UInt8</code>, <code dir="ltr">UInt16</code>, <code dir="ltr">UInt32</code>, <code dir="ltr">UInt64</code></td></tr><tr><td>Decimal</td><td><code dir="ltr">Float</code>, <code dir="ltr">Double</code></td></tr><tr><td>Text</td><td><code dir="ltr">String</code>, <code dir="ltr">Char</code></td></tr><tr><td>Boolean</td><td><code dir="ltr">Bool</code></td></tr><tr><td>Collection</td><td><code dir="ltr">Array</code>, <code dir="ltr">List</code>, <code dir="ltr">Map</code>, <code dir="ltr">Set</code></td></tr><tr><td>Special</td><td><code dir="ltr">Void</code>, <code dir="ltr">Null</code>, <code dir="ltr">Any</code></td></tr></tbody></table></div><p>The type system should also support nullable values, generics and user-defined structures.</p><h3>3.6 Operators</h3><p>The proposed operator groups are:</p><p>| Type | Operators |<br>|---|---|<br>| Arithmetic | <code dir="ltr">+ - * / %</code> |<br>| Comparison | <code dir="ltr">== != &gt; &lt; &gt;= &lt;=</code> |<br>| Logical | <code dir="ltr">&amp;&amp; || !</code> |<br>| Assignment | <code dir="ltr">= += -= *= /=</code> |<br>| Increment/decrement | <code dir="ltr">++ --</code> |<br>| Bitwise | <code dir="ltr">&amp; \| ^ ~ &lt;&lt; &gt;&gt;</code> |</p><p>Operator precedence must be formally defined in the language grammar.</p><h3>3.7 Conditional statements</h3><div><pre dir="ltr"><code>let score = 85
+
+if score &gt;= 90 {
+    console.print("Excellent")
+} else if score &gt;= 70 {
+    console.print("Good")
+} else {
+    console.print("Keep learning")
+}</code></pre></div><h3>3.8 Loops</h3><div><pre dir="ltr"><code>for item in 1..10 {
+    console.print(item)
+}
+
+while isRunning {
+    console.print("Running")
+}</code></pre></div><p>The language should support:</p><ul><li><code dir="ltr">for</code></li><li><code dir="ltr">while</code></li><li><code dir="ltr">loop</code></li><li><code dir="ltr">break</code></li><li><code dir="ltr">continue</code></li></ul><h3>3.9 Functions</h3><div><pre dir="ltr"><code>func add(a: Int, b: Int) -&gt; Int {
+    return a + b
+}
+
+func main() {
+    let result = add(10, 20)
+    console.print(result)
+}</code></pre></div><p>Required function capabilities:</p><ul><li>Parameters</li><li>Return types</li><li>Default parameters</li><li>Named arguments</li><li>Overloading</li><li>Recursion</li><li>Generic functions</li><li>Access modifiers</li></ul><h3>3.10 Classes and structures</h3><div><pre dir="ltr"><code>class User {
+    var name: String
+    var age: Int
+
+    init(name: String, age: Int) {
+        self.name = name
+        self.age = age
+    }
+
+    func introduce() {
+        console.print("Hello, " + name)
+    }
+}</code></pre></div><p>Proposed object-oriented capabilities:</p><ul><li>Classes</li><li>Structures</li><li>Interfaces</li><li>Inheritance</li><li>Encapsulation</li><li>Polymorphism</li><li>Constructors</li><li>Destructors or deterministic resource cleanup</li><li>Static members</li><li>Access control</li></ul><h3>3.11 Modules and imports</h3><div><pre dir="ltr"><code>import core.console
+import core.files
+import ui.components
+import network.http</code></pre></div><p>Each module should have an independent namespace to prevent naming conflicts.</p><h3>3.12 Error handling</h3><div><pre dir="ltr"><code>func loadData() -&gt; Result&lt;Data, Error&gt; {
+    // Load data
+}</code></pre></div><p>GLYPH should support:</p><ul><li>Compile-time errors</li><li>Runtime exceptions or structured failures</li><li><code dir="ltr">try</code></li><li><code dir="ltr">catch</code></li><li><code dir="ltr">throw</code></li><li><code dir="ltr">Result</code></li><li>Custom error types</li></ul><h3>3.13 Asynchronous programming</h3><div><pre dir="ltr"><code>async func fetchData() -&gt; Data {
+    let result = await network.get("/data")
+    return result
+}</code></pre></div><p>The runtime should provide an asynchronous task scheduler and support cancellation, timeouts and concurrent operations.</p><hr><h2>4. GLYPH application development framework</h2><p>A key objective is to let developers create complete applications rather than only command-line programs.</p><p>The recommended solution is a built-in UI framework.</p><h3>4.1 UI framework</h3><p>Proposed namespace:</p><div><pre dir="ltr"><code>import ui</code></pre></div><p>Example:</p><div><pre dir="ltr"><code>app "My First App"
+
+ui.window {
+    title = "GLYPH Application"
+    width = 900
+    height = 600
+
+    ui.column {
+        ui.text("Welcome to GLYPH")
+
+        ui.button("Click Me") {
+            console.print("Button clicked")
+        }
+    }
+}</code></pre></div><h3>4.2 Essential UI components</h3><div><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Window</td><td>Application window</td></tr><tr><td>Text</td><td>Display text</td></tr><tr><td>Button</td><td>User interaction</td></tr><tr><td>Input</td><td>Text input</td></tr><tr><td>Image</td><td>Display images</td></tr><tr><td>Icon</td><td>Display icons</td></tr><tr><td>Row</td><td>Horizontal layout</td></tr><tr><td>Column</td><td>Vertical layout</td></tr><tr><td>Grid</td><td>Grid layout</td></tr><tr><td>Card</td><td>Content container</td></tr><tr><td>ScrollView</td><td>Scrolling</td></tr><tr><td>List</td><td>Repeated content</td></tr><tr><td>Table</td><td>Tabular data</td></tr><tr><td>Dialog</td><td>Modal interaction</td></tr><tr><td>Navigation</td><td>Application navigation</td></tr><tr><td>Menu</td><td>Menus and actions</td></tr><tr><td>Switch</td><td>Boolean setting</td></tr><tr><td>Slider</td><td>Numeric selection</td></tr><tr><td>ProgressBar</td><td>Progress display</td></tr></tbody></table></div><h3>4.3 Event system</h3><p>The UI framework should support events such as:</p><ul><li>Click</li><li>Change</li><li>Input</li><li>Submit</li><li>Focus</li><li>Blur</li><li>Load</li><li>Close</li><li>Resize</li><li>Navigation</li></ul><p>Example:</p><div><pre dir="ltr"><code>ui.button("Submit") {
+    onClick {
+        console.print("Submitted")
+    }
+}</code></pre></div><h3>4.4 Responsive layouts</h3><p>The UI framework should support:</p><ul><li>Desktop layouts</li><li>Tablet layouts</li><li>Mobile layouts</li><li>Flexible sizing</li><li>Adaptive navigation</li><li>Orientation changes</li><li>Touch interactions</li><li>Keyboard and mouse input</li></ul><p>The same logical UI definition should be adaptable to different screen sizes.</p><hr><h2>5. GLYPH compiler architecture</h2><p>The compiler is the core of GLYPH. It converts <code dir="ltr">.gly</code> source code into an executable representation.</p><h3>5.1 Compiler pipeline</h3><ol start="1"><li><p><strong>Source Code</strong></p><p>Developer writes <code dir="ltr">.gly</code> files.</p></li><li><p><strong>Lexical Analysis</strong></p><p>Lexer identifies keywords, identifiers, operators, literals and symbols.</p></li><li><p><strong>Syntax Analysis</strong></p><p>Parser validates grammar and generates an Abstract Syntax Tree.</p></li><li><p><strong>Semantic Analysis</strong></p><p>Checks types, variables, functions, scopes and declarations.</p></li><li><p><strong>Intermediate Representation</strong></p><p>Converts the AST into platform-independent GLYPH IR.</p></li><li><p><strong>Optimization</strong></p><p>Performs safe code optimizations.</p></li><li><p><strong>Code Generation</strong></p><p>Selects the appropriate platform backend.</p></li><li><p><strong>Packaging</strong></p><p>Produces the final application package.</p></li></ol><h3>5.2 Lexer</h3><p>The lexer reads source code and creates tokens.</p><p>For example:</p><div><pre dir="ltr"><code>let number: Int = 100</code></pre></div><p>Expected tokens:</p><div><table><thead><tr><th>Token</th><th>Value</th></tr></thead><tbody><tr><td>KEYWORD</td><td>let</td></tr><tr><td>IDENTIFIER</td><td>number</td></tr><tr><td>SYMBOL</td><td>:</td></tr><tr><td>TYPE</td><td>Int</td></tr><tr><td>OPERATOR</td><td>=</td></tr><tr><td>INTEGER</td><td>100</td></tr></tbody></table></div><p>The lexer must support:</p><ul><li>Whitespace handling</li><li>Comments</li><li>String literals</li><li>Escape sequences</li><li>Numeric literals</li><li>Operators</li><li>Identifiers</li><li>Unicode identifiers (subject to language rules)</li><li>Source-position tracking</li></ul><h3>5.3 Parser</h3><p>The parser converts tokens into an AST.</p><p>Example:</p><div><pre dir="ltr"><code>let total = 10 + 20</code></pre></div><p>Conceptual AST:</p><div><pre dir="ltr"><code>VariableDeclaration
+├── Name: total
+├── Value
+    └── BinaryExpression
+        ├── Left: 10
+        ├── Operator: +
+        └── Right: 20</code></pre></div><p>The parser should produce useful errors with file names, line numbers and column positions.</p><h3>5.4 Semantic analyzer</h3><p>Responsibilities:</p><ol start="1"><li>Type checking.</li><li>Variable declaration validation.</li><li>Function signature validation.</li><li>Scope resolution.</li><li>Import resolution.</li><li>Access modifier validation.</li><li>Return-type checking.</li><li>Generic constraint checking.</li><li>Unreachable-code warnings.</li><li>Duplicate declaration detection.</li></ol><h3>5.5 GLYPH Intermediate Representation</h3><p>(Core architectural recommendation)</p><p>GLYPH should have a shared intermediate representation known as <strong>GIR (GLYPH Intermediate Representation)</strong>.</p><p>GIR is the bridge between the programming language and different operating systems.</p><p>It prevents the language from needing a completely separate compiler for every platform.</p><p>Conceptual example:</p><div><pre dir="ltr"><code>MODULE MyApplication
+
+FUNCTION main
+    CREATE_WINDOW
+        TITLE "My Application"
+
+        CREATE_BUTTON
+            TEXT "Click Me"
+
+            EVENT onClick
+                PRINT "Hello"
+            END_EVENT
+        END_BUTTON
+    END_WINDOW
+END_FUNCTION</code></pre></div><p>GIR should represent:</p><ul><li>Program instructions</li><li>Functions</li><li>Types</li><li>Variables</li><li>Control flow</li><li>UI components</li><li>Events</li><li>Resources</li><li>Platform requirements</li><li>Dependencies</li><li>Permissions</li></ul><h3>5.6 Optimization engine</h3><p>The compiler should eventually support:</p><div><table><thead><tr><th>Optimization</th><th>Purpose</th></tr></thead><tbody><tr><td>Constant folding</td><td>Evaluate constant expressions</td></tr><tr><td>Dead-code elimination</td><td>Remove unused code</td></tr><tr><td>Inlining</td><td>Reduce function-call overhead</td></tr><tr><td>Common subexpression elimination</td><td>Avoid repeated calculations</td></tr><tr><td>Loop optimization</td><td>Improve loop execution</td></tr><tr><td>Resource optimization</td><td>Reduce application footprint</td></tr><tr><td>Asset optimization</td><td>Optimize images and resources</td></tr></tbody></table></div><p>Optimization must preserve program behavior.</p><h3>5.7 Compiler implementation technology</h3><p>The earlier project discussion considered Rust as the compiler implementation language.</p><p>Recommended division:</p><div><table><thead><tr><th>Component</th><th>Recommended technology</th></tr></thead><tbody><tr><td>Compiler core</td><td>Rust</td></tr><tr><td>Lexer/parser</td><td>Custom Rust implementation</td></tr><tr><td>AST</td><td>Rust data structures</td></tr><tr><td>Semantic analyzer</td><td>Rust</td></tr><tr><td>GIR</td><td>Custom IR</td></tr><tr><td>Native code generation</td><td>Backend-specific</td></tr><tr><td>Runtime</td><td>Rust and platform-native integrations</td></tr><tr><td>IDE editor</td><td>Monaco Editor</td></tr><tr><td>Desktop shell</td><td>Tauri</td></tr></tbody></table></div><p>These are proposed implementation technologies, not mandatory properties of the GLYPH language itself.</p><hr><h2>6. GLYPH runtime architecture</h2><p>The runtime is responsible for executing GLYPH applications and managing the services they require.</p><h3>6.1 Runtime responsibilities</h3><ul><li>Memory management</li><li>Application lifecycle</li><li>Event dispatching</li><li>UI rendering</li><li>File access</li><li>Networking</li><li>Threading</li><li>Async tasks</li><li>Resource management</li><li>Platform APIs</li><li>Error handling</li></ul><h3>6.2 Memory management</h3><p>Recommended initial approach:</p><ul><li>Automatic memory management where practical.</li><li>Ownership and borrowing principles for resource safety.</li><li>Reference-counted objects where appropriate.</li><li>Deterministic cleanup for operating-system resources.</li><li>Garbage collection only if later justified by the language design.</li></ul><p>The compiler should detect invalid resource access where possible.</p><h3>6.3 Runtime modules</h3><div><pre dir="ltr"><code>glyph.runtime
+├── core
+├── memory
+├── collections
+├── strings
+├── filesystem
+├── networking
+├── threading
+├── async
+├── events
+├── graphics
+├── ui
+├── platform
+└── security</code></pre></div><h3>6.4 Platform abstraction layer</h3><p>The platform abstraction layer ensures that common GLYPH APIs work across operating systems.</p><p>For example:</p><div><pre dir="ltr"><code>import core.files
+
+let content = files.read("data.txt")</code></pre></div><p>The developer should not need to implement separate file-reading logic for Windows, Linux, Android and iOS.</p><p>The runtime selects the appropriate native implementation.</p><hr><h2>7. GLYPH Converter — Cross-platform conversion system</h2><p>This is one of the most important parts of the project.</p><p>GLYPH Converter must transform an application created with GLYPH into a package suitable for the selected target operating system.</p><h3>7.1 Conversion philosophy</h3><p>The Converter should not merely rename an executable or wrap the source code.</p><p>It should:</p><ol start="1"><li>Read the GLYPH project.</li><li>Resolve dependencies.</li><li>Validate platform compatibility.</li><li>Compile the application.</li><li>Select the appropriate runtime.</li><li>Connect native platform services.</li><li>Generate platform-specific resources.</li><li>Build the application.</li><li>Package the result.</li><li>Report errors and warnings.</li></ol><h3>7.2 Conversion architecture</h3><p><strong>GLYPH PROJECT</strong></p><p>Source · Assets · Libraries · Configuration</p><p><strong>PROJECT ANALYZER</strong></p><p>Dependencies · Compatibility · Permissions</p><p><strong>GIR + COMPILER</strong></p><p><strong>PLATFORM BACKEND SELECTOR</strong></p><p>Windows Backend</p><p>Android Backend</p><p>iOS Backend</p><p>macOS Backend</p><p>Linux Backend</p><p><strong>NATIVE APPLICATION PACKAGER</strong></p><h3>7.3 Platform backends</h3><p><strong>A. Windows backend</strong></p><p>Output:</p><ul><li>EXE</li><li>MSI</li></ul><p>Responsibilities:</p><ul><li>Generate Windows application entry point.</li><li>Link GLYPH runtime.</li><li>Generate application metadata.</li><li>Bundle required resources.</li><li>Handle Windows permissions and APIs.</li><li>Create installer packages.</li></ul><p><strong>B. Android backend</strong></p><p>Output:</p><ul><li>APK</li><li>AAB</li></ul><p>Responsibilities:</p><ul><li>Generate Android project files.</li><li>Integrate the GLYPH runtime.</li><li>Generate Android manifest.</li><li>Configure application permissions.</li><li>Generate launcher icons.</li><li>Handle Android lifecycle events.</li><li>Build the final package.</li></ul><p>Recommended build integration: Android SDK and Gradle.</p><p><strong>C. iOS backend</strong></p><p>(Essential project requirement)</p><p>Output:</p><p>- IPA</p><p>GLYPH must support converting applications into iOS applications.</p><p>The iOS backend should:</p><ol start="1"><li>Read the GLYPH project.</li><li>Generate an iOS-compatible application representation.</li><li>Integrate the GLYPH runtime.</li><li>Generate the native iOS project.</li><li>Generate interface resources.</li><li>Configure application identifiers.</li><li>Configure permissions and capabilities.</li><li>Compile for the selected iOS target.</li><li>Sign the application.</li><li>Export an IPA.</li></ol><p>Recommended integration:</p><ul><li>Swift for native integration where needed.</li><li>SwiftUI or UIKit for platform-specific interfaces.</li><li>Xcode build tools.</li><li>Apple's code-signing and provisioning workflow.</li></ul><p><strong>Important technical limitation:</strong> An IPA build and distribution workflow requires Apple's toolchain. Xcode is Apple's official environment for building and distributing iOS applications. A Windows computer cannot independently replace the macOS/Xcode build environment. GLYPH Converter should therefore support a connected Mac build machine or a properly configured remote macOS build service.</p><p>The Converter should also distinguish between generating an iOS project and producing a signed, distributable IPA. These are separate stages.</p><p><strong>D. macOS backend</strong></p><p>Output:</p><ul><li>APP</li><li>DMG</li></ul><p>Responsibilities:</p><ul><li>Generate native macOS application structure.</li><li>Link runtime.</li><li>Generate application metadata.</li><li>Support native menus and window management.</li><li>Sign and package applications.</li></ul><p><strong>E. Linux backend</strong></p><p>Output:</p><ul><li>AppImage</li><li>DEB</li><li>RPM</li></ul><p>Responsibilities:</p><ul><li>Generate executable binaries.</li><li>Bundle the runtime.</li><li>Configure dependencies.</li><li>Generate desktop entries.</li><li>Package resources and icons.</li></ul><h3>7.4 Native bridge system</h3><p>GLYPH should provide a native bridge for accessing platform-specific functionality.</p><p>For example:</p><div><pre dir="ltr"><code>import platform.camera
+
+camera.requestPermission()
+
+camera.captureImage()</code></pre></div><p>The same GLYPH API can call different implementations on different platforms.</p><p>The native bridge should support:</p><ul><li>Camera</li><li>Microphone</li><li>File system</li><li>Notifications</li><li>Location</li><li>Bluetooth</li><li>Sensors</li><li>Device information</li><li>Native sharing</li><li>Application lifecycle</li></ul><p>Platform features should be permission-controlled and expose capability availability to the application.</p><h3>7.5 Conversion compatibility</h3><p>Not every GLYPH library will necessarily work on every target.</p><p>The project analyzer should identify:</p><ul><li>Unsupported APIs</li><li>Missing dependencies</li><li>Unsupported native features</li><li>Permission requirements</li><li>UI incompatibilities</li><li>Platform-specific code</li></ul><p>For example, if an application uses a desktop-only window-management API, the iOS converter should produce a compatibility error or require an alternative implementation.</p><hr><h2>8. GLYPH Studio — Integrated development environment</h2><p>GLYPH Studio should be a standalone desktop application.</p><p>The earlier architecture discussion proposed a separate Studio with code editing, design tools, mobile/tablet/desktop previews, console and file management.</p><h3>8.1 Main interface</h3><p>The interface should contain:</p><div><table><thead><tr><th>Area</th><th>Function</th></tr></thead><tbody><tr><td>Top toolbar</td><td>New, open, save, run, build</td></tr><tr><td>Project explorer</td><td>Manage files</td></tr><tr><td>Code editor</td><td>Edit <code dir="ltr">.gly</code> files</td></tr><tr><td>Design panel</td><td>Build interfaces</td></tr><tr><td>Preview panel</td><td>View applications</td></tr><tr><td>Console</td><td>Display program output</td></tr><tr><td>Debugger</td><td>Inspect execution</td></tr><tr><td>Problems panel</td><td>Show errors and warnings</td></tr><tr><td>Output panel</td><td>Show build results</td></tr></tbody></table></div><h3>8.2 Editor capabilities</h3><ul><li>Syntax highlighting</li><li>Code completion</li><li>Automatic indentation</li><li>Error highlighting</li><li>Go to definition</li><li>Find references</li><li>Rename symbol</li><li>Multi-file editing</li><li>Code formatting</li><li>Search and replace</li><li>Project-wide search</li></ul><p>Monaco Editor is a proposed editor technology.</p><h3>8.3 Preview system</h3><p>GLYPH Studio should offer:</p><p><strong>Desktop</strong></p><p><strong>Tablet</strong></p><p><strong>Mobile</strong></p><p>Preview functionality:</p><ul><li>Desktop preview</li><li>Tablet preview</li><li>Android preview</li><li>iOS preview</li><li>Responsive resizing</li><li>Orientation simulation</li><li>Theme switching</li><li>Screen-size selection</li></ul><p>A simulated preview is not a substitute for testing on actual devices.</p><h3>8.4 Visual designer</h3><p>The visual designer should support:</p><ul><li>Drag-and-drop components</li><li>Component property editing</li><li>Layout configuration</li><li>Event configuration</li><li>Theme management</li><li>Asset management</li><li>Responsive layout settings</li></ul><p>The visual designer must generate valid GLYPH source or a stable project representation that can be compiled into GLYPH IR.</p><h3>8.5 Console</h3><p>Example:</p><div><pre dir="ltr"><code>GLYPH Studio Console
+
+[INFO] Project loaded
+[INFO] Compiler initialized
+[INFO] Dependencies resolved
+[INFO] Build started
+[SUCCESS] Build completed
+
+Application is ready.</code></pre></div><hr><h2>9. Project structure and file organization</h2><p>Recommended GLYPH project layout:</p><div><pre dir="ltr"><code>MyApplication/
+│
+├── MyApplication.glyphproj
+│
+├── src/
+│   ├── main.gly
+│   ├── app.gly
+│   ├── components/
+│   │   ├── header.gly
+│   │   └── footer.gly
+│   │
+│   ├── screens/
+│   │   ├── home.gly
+│   │   └── settings.gly
+│   │
+│   ├── services/
+│   │   └── data.gly
+│   │
+│   └── models/
+│       └── user.gly
+│
+├── assets/
+│   ├── images/
+│   ├── icons/
+│   ├── fonts/
+│   └── resources/
+│
+├── libraries/
+│
+├── tests/
+│   └── app_test.gly
+│
+├── build/
+│
+├── dist/
+│
+└── glyph.lock</code></pre></div><h3>9.1 Project configuration</h3><p>Proposed <code dir="ltr">MyApplication.glyphproj</code>:</p><div><pre dir="ltr"><code>[project]
+name = "MyApplication"
+version = "1.0.0"
+entry = "src/main.gly"
+
+[language]
+version = "1.0"
+
+[application]
+identifier = "com.example.myapplication"
+name = "My Application"
+
+[targets]
+windows = true
+android = true
+ios = true
+macos = true
+linux = true</code></pre></div><p>The configuration should eventually support platform-specific settings, build profiles, permissions, dependencies and asset definitions.</p><h3>9.2 Build directory</h3><div><pre dir="ltr"><code>build/
+├── intermediate/
+├── cache/
+├── objects/
+├── generated/
+├── windows/
+├── android/
+├── ios/
+├── macos/
+└── linux/</code></pre></div><h3>9.3 Distribution directory</h3><div><pre dir="ltr"><code>dist/
+├── windows/
+│   ├── MyApplication.exe
+│   └── MyApplication.msi
+│
+├── android/
+│   ├── MyApplication.apk
+│   └── MyApplication.aab
+│
+├── ios/
+│   └── MyApplication.ipa
+│
+├── macos/
+│   ├── MyApplication.app
+│   └── MyApplication.dmg
+│
+└── linux/
+    ├── MyApplication.AppImage
+    ├── MyApplication.deb
+    └── MyApplication.rpm</code></pre></div><hr><h2>10. Package management and libraries</h2><p>GLYPH should have its own package management system.</p><p>Proposed name: <strong>GLYPH Packages</strong>.</p><h3>10.1 Package manager responsibilities</h3><ul><li>Install packages.</li><li>Remove packages.</li><li>Update dependencies.</li><li>Resolve version conflicts.</li><li>Maintain dependency locks.</li><li>Verify package integrity.</li><li>Support local packages.</li><li>Support remote repositories.</li><li>Support private packages.</li></ul><h3>10.2 Example commands</h3><div><pre dir="ltr"><code>glyph package init
+glyph package install package_name
+glyph package remove package_name
+glyph package update
+glyph package list
+glyph package audit</code></pre></div><h3>10.3 Package manifest</h3><div><pre dir="ltr"><code>[package]
+name = "my-library"
+version = "1.0.0"
+author = "Developer"
+
+[dependencies]
+graphics = "1.0.0"
+network = "1.2.0"</code></pre></div><p>These are proposed command and manifest conventions.</p><h3>10.4 Standard library</h3><p>The initial standard library should include:</p><div><table><thead><tr><th>Library</th><th>Responsibilities</th></tr></thead><tbody><tr><td><code dir="ltr">core</code></td><td>Fundamental language functionality</td></tr><tr><td><code dir="ltr">console</code></td><td>Input/output</td></tr><tr><td><code dir="ltr">math</code></td><td>Mathematical operations</td></tr><tr><td><code dir="ltr">strings</code></td><td>String processing</td></tr><tr><td><code dir="ltr">collections</code></td><td>Lists, maps and sets</td></tr><tr><td><code dir="ltr">files</code></td><td>File handling</td></tr><tr><td><code dir="ltr">network</code></td><td>Networking</td></tr><tr><td><code dir="ltr">json</code></td><td>JSON processing</td></tr><tr><td><code dir="ltr">time</code></td><td>Date and time</td></tr><tr><td><code dir="ltr">crypto</code></td><td>Cryptographic primitives</td></tr><tr><td><code dir="ltr">ui</code></td><td>User interfaces</td></tr><tr><td><code dir="ltr">graphics</code></td><td>Graphics</td></tr><tr><td><code dir="ltr">database</code></td><td>Database connectivity</td></tr><tr><td><code dir="ltr">testing</code></td><td>Automated testing</td></tr></tbody></table></div><hr><h2>11. Debugging and testing system</h2><p>GLYPH Studio should provide an integrated debugging system.</p><h3>11.1 Debugger features</h3><ul><li>Breakpoints</li><li>Step over</li><li>Step into</li><li>Step out</li><li>Continue execution</li><li>Variable inspection</li><li>Call stack</li><li>Exception inspection</li><li>Watch expressions</li><li>Runtime logs</li></ul><h3>11.2 Testing framework</h3><p>Proposed syntax:</p><div><pre dir="ltr"><code>test "Addition works" {
+    let result = add(10, 20)
+
+    assert(result == 30)
+}</code></pre></div><p>Testing should include:</p><ol start="1"><li>Unit testing.</li><li>Integration testing.</li><li>UI testing.</li><li>Runtime testing.</li><li>Platform compatibility testing.</li><li>Build validation.</li><li>Performance testing.</li></ol><h3>11.3 Diagnostics</h3><p>Example:</p><div><pre dir="ltr"><code>ERROR GLY1001
+
+File: src/main.gly
+Line: 12
+Column: 8
+
+Undefined variable: username
+
+Suggested action:
+Declare the variable before using it.</code></pre></div><p>The error-code format is proposed.</p><hr><h2>12. GLYPH Command Line Interface</h2><p>GLYPH should provide a command-line tool named <code dir="ltr">glyph</code>.</p><p>The CLI will allow developers to create, compile, execute, test and convert projects without opening GLYPH Studio.</p><h3>12.1 Core commands</h3><div><table><thead><tr><th>Command</th><th>Function</th></tr></thead><tbody><tr><td><code dir="ltr">glyph new</code></td><td>Create project</td></tr><tr><td><code dir="ltr">glyph init</code></td><td>Initialize project</td></tr><tr><td><code dir="ltr">glyph run</code></td><td>Run application</td></tr><tr><td><code dir="ltr">glyph build</code></td><td>Compile project</td></tr><tr><td><code dir="ltr">glyph test</code></td><td>Run tests</td></tr><tr><td><code dir="ltr">glyph check</code></td><td>Validate code</td></tr><tr><td><code dir="ltr">glyph format</code></td><td>Format source code</td></tr><tr><td><code dir="ltr">glyph clean</code></td><td>Clean build files</td></tr><tr><td><code dir="ltr">glyph package</code></td><td>Manage dependencies</td></tr><tr><td><code dir="ltr">glyph convert</code></td><td>Convert application</td></tr><tr><td><code dir="ltr">glyph doctor</code></td><td>Diagnose environment</td></tr><tr><td><code dir="ltr">glyph version</code></td><td>Show version</td></tr></tbody></table></div><h3>12.2 Creating a project</h3><div><pre dir="ltr"><code>glyph new MyApplication</code></pre></div><h3>12.3 Running a project</h3><div><pre dir="ltr"><code>cd MyApplication
+glyph run</code></pre></div><h3>12.4 Building a project</h3><div><pre dir="ltr"><code>glyph build --release</code></pre></div><h3>12.5 Converting applications</h3><p>Examples:</p><div><pre dir="ltr"><code>glyph convert --target windows
+glyph convert --target android
+glyph convert --target ios
+glyph convert --target macos
+glyph convert --target linux</code></pre></div><h3>12.6 Generating release packages</h3><div><pre dir="ltr"><code>glyph build --target android --format apk
+glyph build --target android --format aab
+
+glyph build --target ios --format ipa
+
+glyph build --target windows --format exe
+glyph build --target windows --format msi
+
+glyph build --target macos --format dmg
+
+glyph build --target linux --format appimage</code></pre></div><p>The CLI should provide clear errors when required SDKs, toolchains, signing credentials or build environments are missing.</p><hr><h2>13. Security architecture</h2><p>Security should be part of the language and runtime rather than something added only during packaging.</p><h3>13.1 Compiler security</h3><ul><li>Type validation.</li><li>Bounds checking where applicable.</li><li>Safe memory access.</li><li>Resource validation.</li><li>Dependency integrity checks.</li><li>Unsafe-operation warnings.</li></ul><h3>13.2 Runtime security</h3><ul><li>Permission-based platform access.</li><li>Sandboxed application execution where supported.</li><li>Secure storage interfaces.</li><li>Protected resource management.</li><li>Network security.</li><li>Controlled native API access.</li></ul><h3>13.3 Dependency security</h3><p>The package manager should support:</p><ul><li>Dependency version locking.</li><li>Package checksums.</li><li>Package signature verification.</li><li>Vulnerability reporting.</li><li>Reproducible dependency resolution.</li></ul><h3>13.4 Application permissions</h3><p>Example:</p><div><pre dir="ltr"><code>[permissions]
+camera = true
+microphone = false
+location = false
+notifications = true</code></pre></div><p>These declarations should generate the corresponding platform-specific permission configuration. They must not silently grant access to protected device features.</p><hr><h2>14. Internal software architecture</h2><p>This section describes the recommended internal structure of the GLYPH ecosystem.</p><h3>14.1 Repository structure</h3><p>A monorepo is recommended initially.</p><div><pre dir="ltr"><code>GLYPH/
+│
+├── compiler/
+│   ├── lexer/
+│   ├── parser/
+│   ├── ast/
+│   ├── semantic/
+│   ├── ir/
+│   ├── optimizer/
+│   └── codegen/
+│
+├── runtime/
+│   ├── core/
+│   ├── memory/
+│   ├── collections/
+│   ├── async/
+│   ├── events/
+│   ├── graphics/
+│   ├── ui/
+│   └── platform/
+│
+├── converter/
+│   ├── core/
+│   ├── analyzer/
+│   ├── packaging/
+│   └── backends/
+│       ├── windows/
+│       ├── android/
+│       ├── ios/
+│       ├── macos/
+│       └── linux/
+│
+├── studio/
+│   ├── editor/
+│   ├── explorer/
+│   ├── designer/
+│   ├── preview/
+│   ├── console/
+│   └── debugger/
+│
+├── cli/
+│
+├── packages/
+│
+├── stdlib/
+│
+├── tests/
+│   ├── compiler/
+│   ├── runtime/
+│   ├── converter/
+│   └── integration/
+│
+├── docs/
+│
+├── examples/
+│
+└── README.md</code></pre></div><h3>14.2 Technology stack</h3><p>The following is the proposed implementation stack.</p><div><table><thead><tr><th>System</th><th>Technology</th></tr></thead><tbody><tr><td>Compiler</td><td>Rust</td></tr><tr><td>Lexer and parser</td><td>Rust</td></tr><tr><td>Semantic analysis</td><td>Rust</td></tr><tr><td>Intermediate representation</td><td>Custom GIR</td></tr><tr><td>Runtime</td><td>Rust</td></tr><tr><td>Native bindings</td><td>Platform-specific languages</td></tr><tr><td>Desktop application shell</td><td>Tauri</td></tr><tr><td>Code editor</td><td>Monaco Editor</td></tr><tr><td>UI preview</td><td>GLYPH preview runtime</td></tr><tr><td>Windows build</td><td>Windows toolchain</td></tr><tr><td>Android build</td><td>Android SDK + Gradle</td></tr><tr><td>iOS build</td><td>Xcode + Apple toolchain</td></tr><tr><td>macOS build</td><td>Xcode / native macOS tools</td></tr><tr><td>Linux build</td><td>Linux native toolchains</td></tr><tr><td>Version control</td><td>Git</td></tr><tr><td>Documentation</td><td>Markdown</td></tr></tbody></table></div><p>The use of Rust, Tauri and Monaco is an implementation proposal. GLYPH should remain independent of these implementation technologies so that they can be replaced without changing the language specification.</p><h3>14.3 Internal communication</h3><p>The components should communicate through defined interfaces.</p><div><table><thead><tr><th>Interface</th><th>Communication</th></tr></thead><tbody><tr><td>Studio → Compiler</td><td>Source files and compiler options</td></tr><tr><td>Compiler → GIR</td><td>Intermediate program representation</td></tr><tr><td>GIR → Converter</td><td>Target-independent build artifact</td></tr><tr><td>Converter → Backend</td><td>GIR and platform configuration</td></tr><tr><td>Backend → Packager</td><td>Native build output</td></tr><tr><td>CLI → Compiler</td><td>Build instructions</td></tr><tr><td>CLI → Converter</td><td>Conversion instructions</td></tr><tr><td>Studio → Debugger</td><td>Debug sessions and breakpoints</td></tr></tbody></table></div><h3>14.4 Compiler service interface</h3><p>A proposed compiler service should expose operations similar to:</p><div><pre dir="ltr"><code>initialize()
+loadProject(path)
+analyze()
+compile(options)
+getDiagnostics()
+getIntermediateRepresentation()
+shutdown()</code></pre></div><p>The service interface should be versioned to avoid breaking compatibility between Studio, CLI and Converter.</p><hr><h2>15. Build system and application lifecycle</h2><h3>15.1 Build profiles</h3><p>GLYPH should provide three build profiles.</p><div><table><thead><tr><th>Profile</th><th>Purpose</th></tr></thead><tbody><tr><td>Debug</td><td>Development and debugging</td></tr><tr><td>Release</td><td>Optimized distribution</td></tr><tr><td>Profile</td><td>Performance analysis</td></tr></tbody></table></div><h3>15.2 Build configuration</h3><p>Example:</p><div><pre dir="ltr"><code>[build]
+default_profile = "debug"
+optimization = 0
+
+[release]
+optimization = 3
+debug_symbols = false
+
+[debug]
+optimization = 0
+debug_symbols = true</code></pre></div><h3>15.3 Build lifecycle</h3><div><pre dir="ltr"><code>PROJECT CREATED
+      |
+      v
+SOURCE VALIDATION
+      |
+      v
+DEPENDENCY RESOLUTION
+      |
+      v
+LEXING AND PARSING
+      |
+      v
+SEMANTIC VALIDATION
+      |
+      v
+GIR GENERATION
+      |
+      v
+OPTIMIZATION
+      |
+      v
+PLATFORM COMPILATION
+      |
+      v
+RESOURCE INTEGRATION
+      |
+      v
+APPLICATION PACKAGING
+      |
+      v
+BUILD VALIDATION
+      |
+      v
+FINAL OUTPUT</code></pre></div><h3>15.4 Incremental compilation</h3><p>The compiler should eventually support incremental compilation.</p><p>If a developer changes one source file, GLYPH should avoid recompiling unrelated files whenever dependency information permits.</p><p>This improves development speed, particularly for larger applications.</p><h3>15.5 Build caching</h3><p>The build cache should store:</p><ul><li>Compiled modules</li><li>GIR artifacts</li><li>Dependency metadata</li><li>Intermediate objects</li><li>Generated resources</li></ul><p>Cache invalidation must be based on source content, compiler version, dependencies and build configuration.</p><hr><h2>16. iOS conversion — Detailed technical specification</h2><p>Because iOS conversion is a confirmed requirement, it deserves its own technical specification.</p><h3>16.1 Goal</h3><p>A developer should be able to develop an application using GLYPH Studio on their development computer and select iOS as a build target.</p><p>The system should generate an iOS application project and ultimately an installable <code dir="ltr">.ipa</code> package.</p><h3>16.2 Proposed conversion workflow</h3><h2>GLYPH to iOS pipeline</h2><ol start="1"><li><p><strong>Develop in GLYPH Studio</strong></p><p>Write the application using <code dir="ltr">.gly</code> source files.</p></li><li><p><strong>Select iOS target</strong></p><p>Choose iPhone or iPad as the intended device family.</p></li><li><p><strong>Run compatibility analysis</strong></p><p>Check UI components, native APIs, libraries and permissions.</p></li><li><p><strong>Generate GIR</strong></p><p>Convert the project into the common intermediate representation.</p></li><li><p><strong>Generate iOS project</strong></p><p>Create native project configuration and integrate the runtime.</p></li><li><p><strong>Build with Apple's toolchain</strong></p><p>Compile and link using the appropriate Apple SDK and Xcode tools.</p></li><li><p><strong>Code signing</strong></p><p>Configure bundle identity, certificates and provisioning.</p></li><li><p><strong>Export IPA</strong></p><p>Produce the final iOS package.</p></li></ol><h3>16.3 iOS-specific components</h3><p>The backend should implement:</p><div><table><thead><tr><th>Component</th><th>Responsibility</th></tr></thead><tbody><tr><td>iOS Project Generator</td><td>Create native project</td></tr><tr><td>iOS Runtime Adapter</td><td>Connect GLYPH runtime</td></tr><tr><td>Swift Bridge</td><td>Native API interoperability</td></tr><tr><td>UI Adapter</td><td>Map GLYPH components to iOS UI</td></tr><tr><td>Lifecycle Manager</td><td>Handle application lifecycle</td></tr><tr><td>Permission Manager</td><td>Configure protected resources</td></tr><tr><td>Asset Manager</td><td>Handle images, icons and fonts</td></tr><tr><td>Signing Manager</td><td>Handle signing configuration</td></tr><tr><td>IPA Exporter</td><td>Package the application</td></tr></tbody></table></div><h3>16.4 Native interface compatibility</h3><p>The iOS backend must consider:</p><ul><li>Safe areas.</li><li>Device orientation.</li><li>Screen sizes.</li><li>Touch gestures.</li><li>Keyboard behavior.</li><li>Navigation conventions.</li><li>App lifecycle.</li><li>Background execution restrictions.</li><li>Permission dialogs.</li><li>Accessibility.</li><li>Device-specific resources.</li></ul><h3>16.5 iOS build modes</h3><p>The Converter should offer:</p><div><table><thead><tr><th>Mode</th><th>Output</th></tr></thead><tbody><tr><td>Generate project</td><td>Xcode project</td></tr><tr><td>Development build</td><td>Testable development application</td></tr><tr><td>Ad hoc build</td><td>IPA for eligible registered devices</td></tr><tr><td>TestFlight preparation</td><td>Distribution-ready archive</td></tr><tr><td>App Store preparation</td><td>Release-ready build</td></tr></tbody></table></div><p>An IPA alone does not guarantee App Store acceptance. Apple also requires appropriate application metadata, signing, identifiers and distribution configuration.</p><h3>16.6 Remote build support</h3><p>To make GLYPH useful on Windows computers, the Converter should support a remote macOS build worker.</p><p>Proposed architecture:</p><div><pre dir="ltr"><code>GLYPH STUDIO ON WINDOWS
+          |
+          v
+GLYPH CONVERTER
+          |
+          v
+GENERATED iOS PROJECT
+          |
+          v
+REMOTE macOS BUILD WORKER
+          |
+          v
+XCODE BUILD PROCESS
+          |
+          v
+SIGNING AND EXPORT
+          |
+          v
+IPA OUTPUT
+          |
+          v
+RETURN TO GLYPH STUDIO</code></pre></div><p>This makes the development interface available on Windows while using Apple's required build environment for iOS packaging.</p><hr><h2>17. API and native interoperability</h2><p>GLYPH should support interoperability with existing software ecosystems.</p><h3>17.1 Foreign Function Interface</h3><p>The proposed GLYPH FFI should eventually support:</p><ul><li>C libraries.</li><li>C-compatible interfaces.</li><li>Native system libraries.</li><li>Platform-specific frameworks.</li><li>Rust libraries through compatible bindings.</li><li>Swift interoperability through a dedicated native bridge.</li></ul><h3>17.2 Example</h3><p>Conceptual declaration:</p><div><pre dir="ltr"><code>extern "C" {
+    func native_function(value: Int) -&gt; Int
+}</code></pre></div><p>The compiler must validate ABI compatibility and ensure that unsafe native calls are explicitly controlled.</p><h3>17.3 Platform-specific code</h3><p>Some functionality will necessarily require platform-specific implementation.</p><p>Proposed conditional compilation:</p><div><pre dir="ltr"><code>#if platform.ios
+    import platform.ios
+#elif platform.android
+    import platform.android
+#else
+    import platform.desktop
+#endif</code></pre></div><p>This should be available only for genuinely platform-specific operations, not ordinary application logic.</p><hr><h2>18. Documentation and developer ecosystem</h2><p>GLYPH should include official developer documentation.</p><h3>Required documentation sections</h3><ol start="1"><li>Getting Started.</li><li>Installation.</li><li>Language Fundamentals.</li><li>Syntax Reference.</li><li>Data Types.</li><li>Functions.</li><li>Object-Oriented Programming.</li><li>Modules and Packages.</li><li>UI Development.</li><li>Networking.</li><li>Database Development.</li><li>Runtime Reference.</li><li>Compiler Reference.</li><li>GIR Specification.</li><li>Platform Development.</li><li>iOS Development.</li><li>Android Development.</li><li>Windows Development.</li><li>macOS Development.</li><li>Linux Development.</li><li>Debugging.</li><li>Testing.</li><li>Packaging.</li><li>API Reference.</li><li>Troubleshooting.</li></ol><h3>Example learning path</h3><div><pre dir="ltr"><code>Getting Started
+      |
+      v
+Basic Syntax
+      |
+      v
+Variables and Functions
+      |
+      v
+Control Flow
+      |
+      v
+Modules and Classes
+      |
+      v
+Application Development
+      |
+      v
+Cross-platform Conversion
+      |
+      v
+Native Application Distribution</code></pre></div><hr><h2>19. Quality assurance and compatibility</h2><p>GLYPH must be tested at three different levels.</p><h3>19.1 Language-level testing</h3><ul><li>Lexer correctness.</li><li>Parser correctness.</li><li>Type checking.</li><li>Syntax validation.</li><li>Runtime correctness.</li><li>Memory safety.</li><li>Module resolution.</li><li>Error reporting.</li></ul><h3>19.2 Application-level testing</h3><ul><li>UI rendering.</li><li>Event handling.</li><li>Navigation.</li><li>File access.</li><li>Network requests.</li><li>Resource loading.</li><li>Application startup and shutdown.</li><li>Performance.</li></ul><h3>19.3 Platform-level testing</h3><div><table><thead><tr><th>Platform</th><th>Required validation</th></tr></thead><tbody><tr><td>Windows</td><td>Launch, UI, installer, permissions</td></tr><tr><td>Android</td><td>APK installation, AAB generation, lifecycle</td></tr><tr><td>iOS</td><td>IPA generation, signing, device testing</td></tr><tr><td>macOS</td><td>Application bundle, signing, packaging</td></tr><tr><td>Linux</td><td>Binary execution, dependencies, packaging</td></tr></tbody></table></div><p>A project should not be marked as successfully converted just because a package file was generated. The output must also pass appropriate validation.</p><hr><h2>20. Development roadmap</h2><p>The recommended development approach is to build GLYPH in phases rather than attempting to implement every feature simultaneously.</p><h2>GLYPH implementation roadmap</h2><ol start="1"><li><p><strong>Phase 1 — Language foundation</strong></p><p>(First priority)</p><ul><li>Define language grammar.</li><li>Create <code dir="ltr">.gly</code> source format.</li><li>Implement lexer.</li><li>Implement parser.</li><li>Implement AST.</li><li>Implement semantic analyzer.</li><li>Create basic compiler.</li><li>Support console applications.</li></ul></li><li><p><strong>Phase 2 — Runtime and standard library</strong></p><ul><li>Implement runtime.</li><li>Implement data types.</li><li>Implement functions and modules.</li><li>Implement memory management.</li><li>Implement collections.</li><li>Implement file and network APIs.</li><li>Build standard library.</li></ul></li><li><p><strong>Phase 3 — GLYPH Studio</strong></p><ul><li>Create desktop IDE.</li><li>Add Monaco editor.</li><li>Add project explorer.</li><li>Add terminal and console.</li><li>Add compiler integration.</li><li>Add debugging.</li><li>Add application preview.</li></ul></li><li><p><strong>Phase 4 — UI framework</strong></p><ul><li>Implement windows and layouts.</li><li>Implement controls.</li><li>Implement event system.</li><li>Implement responsive layouts.</li><li>Implement visual designer.</li><li>Implement mobile and tablet previews.</li></ul></li><li><p><strong>Phase 5 — GLYPH Intermediate Representation</strong></p><ul><li>Define GIR specification.</li><li>Implement GIR generator.</li><li>Implement optimizer.</li><li>Implement backend interface.</li><li>Implement compatibility analyzer.</li></ul></li><li><p><strong>Phase 6 — Desktop conversion</strong></p><ul><li>Windows backend.</li><li>macOS backend.</li><li>Linux backend.</li><li>Application packaging.</li><li>Installation and distribution.</li></ul></li><li><p><strong>Phase 7 — Mobile conversion</strong></p><p>(Major milestone)</p><ul><li>Android backend.</li><li>APK/AAB generation.</li><li>iOS project generator.</li><li>iOS runtime integration.</li><li>Xcode build integration.</li><li>IPA generation.</li><li>Device testing.</li></ul></li><li><p><strong>Phase 8 — Ecosystem</strong></p><ul><li>Package manager.</li><li>Library repository.</li><li>Documentation.</li><li>Developer tools.</li><li>Testing framework.</li><li>Release management.</li></ul></li></ol><h3>20.1 Recommended milestone releases</h3><div><table><thead><tr><th>Release</th><th>Expected achievement</th></tr></thead><tbody><tr><td>GLYPH 0.1</td><td>Lexer, parser and basic execution</td></tr><tr><td>GLYPH 0.2</td><td>Functions, variables and types</td></tr><tr><td>GLYPH 0.3</td><td>Modules and standard library</td></tr><tr><td>GLYPH 0.4</td><td>Compiler and GIR</td></tr><tr><td>GLYPH 0.5</td><td>GLYPH Studio alpha</td></tr><tr><td>GLYPH 0.6</td><td>UI framework</td></tr><tr><td>GLYPH 0.7</td><td>Windows/Linux/macOS builds</td></tr><tr><td>GLYPH 0.8</td><td>Android builds</td></tr><tr><td>GLYPH 0.9</td><td>iOS build pipeline</td></tr><tr><td>GLYPH 1.0</td><td>Stable language and ecosystem</td></tr></tbody></table></div><p>These are proposed milestones, not existing releases.</p><hr><h2>21. Functional requirements and acceptance criteria</h2><p>The following requirements can be used to evaluate whether the implementation is actually complete.</p><div><table><thead><tr><th>ID</th><th>Requirement</th><th>Acceptance criteria</th></tr></thead><tbody><tr><td>GLY-001</td><td>Native source language</td><td><code dir="ltr">.gly</code> files compile</td></tr><tr><td>GLY-002</td><td>Compiler</td><td>Validates and compiles source</td></tr><tr><td>GLY-003</td><td>Runtime</td><td>Executes applications</td></tr><tr><td>GLY-004</td><td>Type system</td><td>Detects invalid types</td></tr><tr><td>GLY-005</td><td>Modules</td><td>Supports multi-file projects</td></tr><tr><td>GLY-006</td><td>UI framework</td><td>Builds interactive interfaces</td></tr><tr><td>GLY-007</td><td>Studio</td><td>Provides integrated development</td></tr><tr><td>GLY-008</td><td>Debugger</td><td>Supports breakpoints and inspection</td></tr><tr><td>GLY-009</td><td>GIR</td><td>Produces platform-independent IR</td></tr><tr><td>GLY-010</td><td>Windows</td><td>Generates EXE/MSI</td></tr><tr><td>GLY-011</td><td>Android</td><td>Generates APK/AAB</td></tr><tr><td>GLY-012</td><td>iOS</td><td>Generates IPA through Apple tooling</td></tr><tr><td>GLY-013</td><td>macOS</td><td>Generates APP/DMG</td></tr><tr><td>GLY-014</td><td>Linux</td><td>Generates AppImage/DEB/RPM</td></tr><tr><td>GLY-015</td><td>Package manager</td><td>Resolves dependencies</td></tr><tr><td>GLY-016</td><td>Documentation</td><td>Provides language and API reference</td></tr><tr><td>GLY-017</td><td>Testing</td><td>Supports automated tests</td></tr></tbody></table></div><p>A requirement should be marked complete only after it has passed automated and practical tests.</p><hr><h2>22. Important unresolved design decisions</h2><p>The original project discussion established the product architecture and target platforms, but several language-level decisions still need formal approval.</p><p>These should be treated as open specification items.</p><div><table><thead><tr><th>Decision</th><th>Recommended direction</th></tr></thead><tbody><tr><td>Language syntax</td><td>Use the proposed syntax in this document as a starting point</td></tr><tr><td>Type system</td><td>Static typing with inference</td></tr><tr><td>Memory model</td><td>Ownership-oriented and automatic resource management</td></tr><tr><td>Compilation</td><td>GIR-based multi-backend architecture</td></tr><tr><td>UI rendering</td><td>Shared framework with native platform adapters</td></tr><tr><td>Execution model</td><td>Compiled applications with runtime support</td></tr><tr><td>Concurrency</td><td>Async/await and task scheduling</td></tr><tr><td>Package registry</td><td>Official GLYPH package repository</td></tr><tr><td>Compiler implementation</td><td>Rust</td></tr><tr><td>Studio shell</td><td>Tauri</td></tr><tr><td>Editor</td><td>Monaco</td></tr><tr><td>First implementation target</td><td>Windows development environment</td></tr></tbody></table></div><p>The biggest architectural decision is whether GLYPH applications should be compiled into native machine code, run through an embedded runtime, or use a hybrid approach.</p><p><strong>Recommendation:</strong> Use a hybrid architecture:</p><ul><li>Native compilation where practical.</li><li>A shared GLYPH runtime for common language functionality.</li><li>Native platform adapters for OS-specific functionality.</li><li>GIR as the common compilation boundary.</li></ul><p>This avoids tying the entire language to one execution technology.</p><hr><h2>23. Final product definition</h2><h1>GLYPH</h1><p>PROGRAMMING LANGUAGE AND CROSS-PLATFORM DEVELOPMENT ECOSYSTEM</p><p><strong>GLYPH Language</strong></p><p>A new general-purpose programming language with its own syntax, compiler, runtime, libraries and source format.</p><hr><p><strong>GLYPH Studio</strong></p><p>A complete development environment for building, designing, testing, debugging and running GLYPH applications.</p><hr><p><strong>GLYPH Converter</strong></p><p>A multi-platform build and packaging system that transforms GLYPH applications into installable software for Windows, Linux, macOS, Android and iOS.</p><hr><p><strong>Core architectural principle</strong></p><h1>Write once. Build for multiple platforms.</h1><p>A common language, common project structure and common intermediate representation, supported by platform-specific build backends.</p><h2>24. Official project naming and terminology</h2><div><table><thead><tr><th>Name</th><th>Official meaning</th></tr></thead><tbody><tr><td>GLYPH</td><td>Overall language and ecosystem</td></tr><tr><td>GLYPH Language</td><td>Programming language</td></tr><tr><td>GLYPH Studio</td><td>IDE</td></tr><tr><td>GLYPH Converter</td><td>Cross-platform conversion/build system</td></tr><tr><td>GLYPH Compiler</td><td>Compiler implementation</td></tr><tr><td>GLYPH Runtime</td><td>Execution environment</td></tr><tr><td>GLYPH IR / GIR</td><td>Intermediate representation</td></tr><tr><td>GLYPH SDK</td><td>Development toolkit</td></tr><tr><td>GLYPH Packages</td><td>Package ecosystem</td></tr><tr><td><code dir="ltr">.gly</code></td><td>Native source-file extension</td></tr></tbody></table></div><hr><h2>25. Technical references</h2><p>These references support the proposed implementation and, especially, the Apple build workflow.</p><ol start="1"><li>Apple Xcode Documentation — Official iOS and Apple-platform development environment.</li><li>Apple: Distributing Apps to Development Devices — Archiving, exporting and IPA generation.</li><li>Apple: Preparing Apps for Distribution — Bundle identifiers, signing and application configuration.</li><li>Apple: Packaging macOS Software — macOS application distribution.</li></ol><hr><h2>26. Recommended implementation order</h2><p>My strongest architectural recommendation is to avoid starting with the visual IDE or the converter.</p><p>Build the actual language first.</p><h2>The first working GLYPH prototype</h2><p><strong>Stage 1</strong></p><p>A developer can write:</p><div><pre dir="ltr"><code>app "Calculator"
+
+func add(a: Int, b: Int) -&gt; Int {
+    return a + b
+}
+
+func main() {
+    console.print(add(10, 20))
+}</code></pre></div><p><strong>Expected output:</strong></p><div><pre dir="ltr"><code>30</code></pre></div><p>(First success criterion)</p><p>The <code dir="ltr">.gly</code> file compiles and executes correctly.</p><hr><p><strong>Stage 2</strong></p><p>The same language can create an interactive application.</p><p><strong>Stage 3</strong></p><p>GLYPH Studio can edit, preview, run and debug it.</p><p><strong>Stage 4</strong></p><p>GLYPH Converter can build it for desktop and Android.</p><p><strong>Stage 5</strong></p><p>The iOS backend can generate an Xcode project and export a properly signed IPA using Apple's toolchain.</p><p><strong>Final architectural principle:</strong> GLYPH must be a real programming language with its own compiler and runtime, not simply a visual application builder or a wrapper around another programming language. GLYPH Studio and GLYPH Converter should be products built around that language, with GIR connecting the entire ecosystem.</p><p>This document is the proposed technical baseline for GLYPH 1.0. The language grammar, memory model, GIR instruction set and platform backend interfaces should be formally frozen before implementing the production compiler.</p></div></div><div></div></body>
+</html>
